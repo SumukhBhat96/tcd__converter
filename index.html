@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TCD CONVERTER</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Material Components -->
+  <link rel="stylesheet" href="https://unpkg.com/material-components-web@14.0.0/dist/material-components-web.min.css">
+
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --card: #1a1a22;
+      --primary: #7c5cf4;
+      --text: #ffffff;
+      --muted: #9ca3af;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1a1a25, #09090d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Roboto, sans-serif;
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, #1c1c26, #14141c);
+      border-radius: 22px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.7);
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 22px;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 8px 0 28px;
+      font-size: 24px;
+      letter-spacing: 0.4px;
+    }
+
+    .mdc-text-field {
+      width: 100%;
+      margin-bottom: 28px;
+    }
+
+    .mdc-text-field__input {
+      color: #ffffff !important;
+      caret-color: var(--primary);
+    }
+
+    .mdc-floating-label {
+      color: #b9b9ff !important;
+      font-weight: 500;
+    }
+
+    .mdc-text-field--focused .mdc-floating-label {
+      color: var(--primary) !important;
+    }
+
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: rgba(255,255,255,0.25) !important;
+    }
+
+    .mdc-text-field--focused
+    .mdc-notched-outline__leading,
+    .mdc-text-field--focused
+    .mdc-notched-outline__notch,
+    .mdc-text-field--focused
+    .mdc-notched-outline__trailing {
+      border-color: var(--primary) !important;
+    }
+
+    .mdc-text-field__icon {
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 16px;
+      margin-left: 12px;
+    }
+
+    .mdc-text-field--with-leading-icon .mdc-text-field__input {
+      padding-left: 4px;
+    }
+
+    .mdc-button {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      background: linear-gradient(135deg, #8b6cff, #5b4ce6);
+    }
+
+    .result {
+      margin-top: 26px;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(124,92,244,0.12);
+      border: 1px solid rgba(124,92,244,0.35);
+      text-align: center;
+      display: none;
+    }
+
+    .result span {
+      display: block;
+      margin-top: 6px;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .hint {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="logo">TCD</div>
+  <h1>TCD CONVERTER</h1>
+
+  <label class="mdc-text-field mdc-text-field--outlined mdc-text-field--with-leading-icon">
+    <span class="mdc-text-field__icon">$</span>
+    <input
+      type="text"
+      class="mdc-text-field__input"
+      id="billAmount"
+      inputmode="decimal"
+      pattern="[0-9]*"
+    />
+    <span class="mdc-notched-outline">
+      <span class="mdc-notched-outline__leading"></span>
+      <span class="mdc-notched-outline__notch">
+        <span class="mdc-floating-label">ENTER THE BILL AMOUNT</span>
+      </span>
+      <span class="mdc-notched-outline__trailing"></span>
+    </span>
+  </label>
+
+  <button class="mdc-button mdc-button--raised" id="calculateBtn">
+    CALCULATE
+  </button>
+
+  <div class="result" id="resultBox">
+    You will receive
+    <span id="tcdValue">0.00 TCD</span>
+  </div>
+
+  <div class="hint">
+    Conversion rule: $100 Bill = 1 TCD
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    © 2025 The Coco Depot Coin. All Rights Reserved.
+  </div>
+</div>
+
+<script src="https://unpkg.com/material-components-web@14.0.0/dist/material-components-web.min.js"></script>
+
+<script>
+  new mdc.textField.MDCTextField(
+    document.querySelector('.mdc-text-field')
+  );
+
+  const input = document.getElementById('billAmount');
+  const resultBox = document.getElementById('resultBox');
+  const tcdValue = document.getElementById('tcdValue');
+
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/[^0-9.]/g, '');
+  });
+
+  function animateCounter(from, to, duration = 600) {
+    const start = performance.now();
+    function frame(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const value = from + (to - from) * progress;
+      tcdValue.textContent = value.toFixed(2) + ' TCD';
+      if (progress < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  document.getElementById('calculateBtn').addEventListener('click', () => {
+    const bill = parseFloat(input.value);
+    if (isNaN(bill) || bill <= 0) return;
+
+    resultBox.style.display = 'block';
+    animateCounter(0, bill / 100);
+  });
+</script>
+
+</body>
+</html>
